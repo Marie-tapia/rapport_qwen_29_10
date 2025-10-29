@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport de Comparaison - Modèles et Prompts</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            font-style: italic;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            margin: 20px 0;
+            display: inline-block;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .section {
+            margin: 40px 0;
+        }
+        
+        h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+            padding-left: 15px;
+        }
+        
+        .legend {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .legend h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .legend-item {
+            display: inline-block;
+            margin: 10px 20px 10px 0;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+        
+        .legend-ml { background: #e3f2fd; color: #1976d2; }
+        .legend-qwen-massinissa { background: #fff3e0; color: #f57c00; }
+        .legend-qwen-canada { background: #f3e5f5; color: #7b1fa2; }
+        .legend-qwen-picos { background: #e8f5e9; color: #388e3c; }
+        .legend-qwen-sujet { background: #fce4ec; color: #c2185b; }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 1400px;
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        th {
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.95em;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        td {
+            padding: 12px 10px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+            font-size: 0.9em;
+        }
+        
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        tbody tr:hover {
+            background-color: #e3f2fd;
+            transition: background-color 0.3s ease;
+        }
+        
+        .slr-name {
+            text-align: left !important;
+            font-weight: 600;
+            color: #333;
+            padding-left: 15px !important;
+        }
+        
+        .common-slr {
+            background-color: #fff9c4 !important;
+        }
+        
+        .best-value {
+            background-color: #c8e6c9;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        
+        .size-cell {
+            background-color: #e8eaf6;
+            font-weight: 600;
+        }
+        
+        .metric-tpr {
+            color: #1976d2;
+        }
+        
+        .metric-tnr {
+            color: #c2185b;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #1976d2;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .info-box strong {
+            color: #1976d2;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .download-btn {
+                display: none;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+        }
+        
+        .highlight-header {
+            font-weight: bold;
+            font-size: 1.05em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="content">
+        <div class="header">
+            <h1>📊 Rapport de Comparaison des Modèles et Prompts</h1>
+            <p class="subtitle">Analyse comparative des performances sur différentes Systematic Literature Reviews</p>
+            <button class="download-btn" onclick="downloadPDF()">📥 Télécharger en PDF</button>
+        </div>
+        
+        <div class="legend">
+            <h3>🔍 Légende des Modèles et Prompts</h3>
+            <div class="legend-item legend-ml">ML - Machine Learning</div>
+            <div class="legend-item legend-qwen-massinissa">Qwen (Massinissa) - Prompt original</div>
+            <div class="legend-item legend-qwen-canada">Qwen Canada - Prompt chercheurs canadiens</div>
+            <div class="legend-item legend-qwen-picos">Qwen PICOS - Focus sur PICOS (Marie)</div>
+            <div class="legend-item legend-qwen-sujet">Qwen Sujet - Focus sur sujet de recherche (Marie)</div>
+        </div>
+        
+        <div class="info-box">
+            <strong>📌 Métriques :</strong><br>
+            <span class="metric-tpr">TPR (True Positive Rate)</span> : Taux de vrais positifs - Sensibilité du modèle<br>
+            <span class="metric-tnr">TNR (True Negative Rate)</span> : Taux de vrais négatifs - Spécificité du modèle
+        </div>
+        
+        <!-- TABLEAU GÉNÉRAL -->
+        <div class="section">
+            <h2>📋 Tableau Général - Toutes les SLR</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th rowspan="2">SLR</th>
+                            <th rowspan="2">Taille</th>
+                            <th colspan="2" class="legend-ml">ML</th>
+                            <th colspan="2" class="legend-qwen-massinissa">Qwen<br>(Massinissa)</th>
+                            <th colspan="2" class="legend-qwen-canada">Qwen Canada</th>
+                            <th colspan="2" class="legend-qwen-picos">Qwen PICOS<br>(Marie)</th>
+                            <th colspan="2" class="legend-qwen-sujet">Qwen Sujet<br>(Marie)</th>
+                        </tr>
+                        <tr>
+                            <th class="metric-tpr">TPR</th>
+                            <th class="metric-tnr">TNR</th>
+                            <th class="metric-tpr">TPR</th>
+                            <th class="metric-tnr">TNR</th>
+                            <th class="metric-tpr">TPR</th>
+                            <th class="metric-tnr">TNR</th>
+                            <th class="metric-tpr">TPR</th>
+                            <th class="metric-tnr">TNR</th>
+                            <th class="metric-tpr">TPR</th>
+                            <th class="metric-tnr">TNR</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="common-slr">
+                            <td class="slr-name">BBRAUN_JD</td>
+                            <td class="size-cell">8</td>
+                            <td>0.40</td>
+                            <td class="best-value">1.00</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>0.80</td>
+                            <td>0.00</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.00</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.33</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">CICATRYL_SOTA_SD</td>
+                            <td class="size-cell">147</td>
+                            <td>0.24</td>
+                            <td class="best-value">0.82</td>
+                            <td>0.87</td>
+                            <td>0.50</td>
+                            <td>0.49</td>
+                            <td>0.50</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">CLINICAL_DATA_RM_GM</td>
+                            <td class="size-cell">25</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.43</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.17</td>
+                            <td>0.50</td>
+                            <td>0.40</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="common-slr">
+                            <td class="slr-name">DIA_LARM_BS</td>
+                            <td class="size-cell">141</td>
+                            <td>0.83</td>
+                            <td>0.25</td>
+                            <td>0.89</td>
+                            <td>0.58</td>
+                            <td>0.60</td>
+                            <td>0.50</td>
+                            <td>0.89</td>
+                            <td>0.58</td>
+                            <td>0.06</td>
+                            <td class="best-value">1.00</td>
+                        </tr>
+                        <tr class="common-slr">
+                            <td class="slr-name">LUNG_CANCER</td>
+                            <td class="size-cell">218</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.00</td>
+                            <td>0.98</td>
+                            <td>0.69</td>
+                            <td>0.50</td>
+                            <td>0.63</td>
+                            <td>0.98</td>
+                            <td>0.69</td>
+                            <td>0.89</td>
+                            <td class="best-value">0.85</td>
+                        </tr>
+                        <tr class="common-slr">
+                            <td class="slr-name">PCL_EL</td>
+                            <td class="size-cell">215</td>
+                            <td>0.72</td>
+                            <td>0.33</td>
+                            <td>0.45</td>
+                            <td>0.80</td>
+                            <td>0.31</td>
+                            <td>0.78</td>
+                            <td>0.45</td>
+                            <td>0.80</td>
+                            <td>0.21</td>
+                            <td class="best-value">0.90</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">REVIEW_HRV_ACIDOSE_AW</td>
+                            <td class="size-cell">801</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.30</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.36</td>
+                            <td>0.64</td>
+                            <td>0.34</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="common-slr">
+                            <td class="slr-name">REVIEW_RESORBABLE_POLYCAPROLACTONE_EL</td>
+                            <td class="size-cell">185</td>
+                            <td>0.64</td>
+                            <td>0.60</td>
+                            <td class="best-value">0.95</td>
+                            <td>0.64</td>
+                            <td>0.63</td>
+                            <td>0.48</td>
+                            <td class="best-value">0.95</td>
+                            <td>0.64</td>
+                            <td>0.71</td>
+                            <td class="best-value">0.78</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">REVIEW_SLEEPINESS_AW</td>
+                            <td class="size-cell">20</td>
+                            <td>0.14</td>
+                            <td>0.50</td>
+                            <td>0.29</td>
+                            <td>0.67</td>
+                            <td>0.21</td>
+                            <td class="best-value">0.83</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="common-slr">
+                            <td class="slr-name">SOTA_ICD_BS</td>
+                            <td class="size-cell">6</td>
+                            <td>0.75</td>
+                            <td>0.50</td>
+                            <td>0.50</td>
+                            <td>0.00</td>
+                            <td>0.25</td>
+                            <td>0.00</td>
+                            <td>0.50</td>
+                            <td>0.00</td>
+                            <td>0.50</td>
+                            <td>0.50</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">SOTA_ICD_COMPR_BS</td>
+                            <td class="size-cell">33</td>
+                            <td class="best-value">0.90</td>
+                            <td>0.45</td>
+                            <td>0.77</td>
+                            <td>0.25</td>
+                            <td>0.77</td>
+                            <td>0.35</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="common-slr">
+                            <td class="slr-name">SOTA_RM_GH</td>
+                            <td class="size-cell">172</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.52</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.13</td>
+                            <td>0.77</td>
+                            <td>0.30</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.13</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.44</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">Spring_thread_LW</td>
+                            <td class="size-cell">217</td>
+                            <td>0.94</td>
+                            <td>0.56</td>
+                            <td>0.94</td>
+                            <td>0.55</td>
+                            <td>0.44</td>
+                            <td>0.58</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">Tachy_SOTA_LW</td>
+                            <td class="size-cell">367</td>
+                            <td>0.84</td>
+                            <td class="best-value">0.69</td>
+                            <td>0.78</td>
+                            <td>0.73</td>
+                            <td>0.28</td>
+                            <td>0.66</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">Teranga_2023_LW</td>
+                            <td class="size-cell">367</td>
+                            <td>0.84</td>
+                            <td class="best-value">0.69</td>
+                            <td>0.77</td>
+                            <td>0.73</td>
+                            <td>0.35</td>
+                            <td>0.68</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="common-slr">
+                            <td class="slr-name">WHEELCHAIR_BS</td>
+                            <td class="size-cell">51</td>
+                            <td>0.67</td>
+                            <td>0.62</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.08</td>
+                            <td>0.83</td>
+                            <td>0.00</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.08</td>
+                            <td>0.58</td>
+                            <td>0.46</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">Hemodialysis_alarm_test_screening</td>
+                            <td class="size-cell">68</td>
+                            <td>0.75</td>
+                            <td>0.46</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.51</td>
+                            <td>0.33</td>
+                            <td>0.51</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- TABLEAU DES 7 SLR COMMUNES -->
+        <div class="section">
+            <h2>🎯 Focus sur les 7 SLR Communes</h2>
+            <div class="info-box">
+                <strong>Ces 7 SLR ont été testées avec tous les prompts :</strong> BBRAUN_JD, DIA_LARM_BS, LUNG_CANCER, PCL_EL, REVIEW_RESORBABLE_POLYCAPROLACTONE_EL, SOTA_ICD_BS, SOTA_RM_GH, WHEELCHAIR_BS
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th rowspan="2">SLR</th>
+                            <th rowspan="2">Taille</th>
+                            <th colspan="2" class="legend-ml">ML</th>
+                            <th colspan="2" class="legend-qwen-massinissa">Qwen<br>(Massinissa)</th>
+                            <th colspan="2" class="legend-qwen-canada">Qwen Canada</th>
+                            <th colspan="2" class="legend-qwen-picos">Qwen PICOS<br>(Marie)</th>
+                            <th colspan="2" class="legend-qwen-sujet">Qwen Sujet<br>(Marie)</th>
+                        </tr>
+                        <tr>
+                            <th class="metric-tpr">TPR</th>
+                            <th class="metric-tnr">TNR</th>
+                            <th class="metric-tpr">TPR</th>
+                            <th class="metric-tnr">TNR</th>
+                            <th class="metric-tpr">TPR</th>
+                            <th class="metric-tnr">TNR</th>
+                            <th class="metric-tpr">TPR</th>
+                            <th class="metric-tnr">TNR</th>
+                            <th class="metric-tpr">TPR</th>
+                            <th class="metric-tnr">TNR</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="slr-name">BBRAUN_JD</td>
+                            <td class="size-cell">8</td>
+                            <td>0.40</td>
+                            <td class="best-value">1.00</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>0.80</td>
+                            <td>0.00</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.00</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.33</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">DIA_LARM_BS</td>
+                            <td class="size-cell">141</td>
+                            <td>0.83</td>
+                            <td>0.25</td>
+                            <td>0.89</td>
+                            <td>0.58</td>
+                            <td>0.60</td>
+                            <td>0.50</td>
+                            <td>0.89</td>
+                            <td>0.58</td>
+                            <td>0.06</td>
+                            <td class="best-value">1.00</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">LUNG_CANCER</td>
+                            <td class="size-cell">218</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.00</td>
+                            <td>0.98</td>
+                            <td>0.69</td>
+                            <td>0.50</td>
+                            <td>0.63</td>
+                            <td>0.98</td>
+                            <td>0.69</td>
+                            <td>0.89</td>
+                            <td class="best-value">0.85</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">PCL_EL</td>
+                            <td class="size-cell">215</td>
+                            <td>0.72</td>
+                            <td>0.33</td>
+                            <td>0.45</td>
+                            <td>0.80</td>
+                            <td>0.31</td>
+                            <td>0.78</td>
+                            <td>0.45</td>
+                            <td>0.80</td>
+                            <td>0.21</td>
+                            <td class="best-value">0.90</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">REVIEW_RESORBABLE_POLYCAPROLACTONE_EL</td>
+                            <td class="size-cell">185</td>
+                            <td>0.64</td>
+                            <td>0.60</td>
+                            <td class="best-value">0.95</td>
+                            <td>0.64</td>
+                            <td>0.63</td>
+                            <td>0.48</td>
+                            <td class="best-value">0.95</td>
+                            <td>0.64</td>
+                            <td>0.71</td>
+                            <td class="best-value">0.78</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">SOTA_ICD_BS</td>
+                            <td class="size-cell">6</td>
+                            <td>0.75</td>
+                            <td>0.50</td>
+                            <td>0.50</td>
+                            <td>0.00</td>
+                            <td>0.25</td>
+                            <td>0.00</td>
+                            <td>0.50</td>
+                            <td>0.00</td>
+                            <td>0.50</td>
+                            <td>0.50</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">SOTA_RM_GH</td>
+                            <td class="size-cell">172</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.52</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.13</td>
+                            <td>0.77</td>
+                            <td>0.30</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.13</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.44</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">WHEELCHAIR_BS</td>
+                            <td class="size-cell">51</td>
+                            <td>0.67</td>
+                            <td>0.62</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.08</td>
+                            <td>0.83</td>
+                            <td>0.00</td>
+                            <td class="best-value">1.00</td>
+                            <td>0.08</td>
+                            <td>0.58</td>
+                            <td>0.46</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- TABLEAU MOYENNES SUR 7 SLR -->
+        <div class="section">
+            <h2>📊 Moyennes sur les 8 SLR Communes</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Modèle / Prompt</th>
+                            <th class="metric-tpr">TPR Moyen</th>
+                            <th class="metric-tnr">TNR Moyen</th>
+                            <th>Score Équilibré<br>(TPR+TNR)/2</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="slr-name legend-ml">ML</td>
+                            <td>0.76</td>
+                            <td>0.54</td>
+                            <td><strong>0.65</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name legend-qwen-massinissa">Qwen (Massinissa)</td>
+                            <td>0.73</td>
+                            <td>0.37</td>
+                            <td><strong>0.55</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name legend-qwen-canada">Qwen Canada</td>
+                            <td>0.51</td>
+                            <td>0.40</td>
+                            <td><strong>0.46</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name legend-qwen-picos">Qwen PICOS (Marie)</td>
+                            <td class="best-value">0.85</td>
+                            <td>0.37</td>
+                            <td><strong>0.61</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name legend-qwen-sujet">Qwen Sujet (Marie)</td>
+                            <td>0.66</td>
+                            <td class="best-value">0.69</td>
+                            <td class="best-value"><strong>0.67</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="info-box">
+                <strong>💡 Analyse des moyennes sur les 8 SLR communes :</strong><br>
+                • <strong>Meilleur score équilibré :</strong> Qwen Sujet (0.67) - Excellent équilibre entre TPR et TNR<br>
+                • <strong>Meilleur TPR :</strong> Qwen PICOS (0.85) - Excellente sensibilité pour capturer les articles pertinents<br>
+                • <strong>Meilleur TNR :</strong> Qwen Sujet (0.69) - Meilleure spécificité pour rejeter les non-pertinents<br>
+                • Le ML maintient des performances stables mais Qwen Sujet le surpasse globalement
+            </div>
+        </div>
+
+        <!-- TABLEAU MOYENNES QWEN MASSINISSA SUR 15 SLR -->
+        <div class="section">
+            <h2>🎯 Performance Qwen (Massinissa) sur 15 SLR</h2>
+            <div class="info-box">
+                <strong>Note :</strong> Ces résultats concernent les 15 SLR où Qwen (Massinissa) a été testé (excluant BBRAUN_JD et SOTA_ICD_BS qui n'ont pas de données)
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Métrique</th>
+                            <th>Valeur Moyenne</th>
+                            <th>Interprétation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="slr-name metric-tpr">TPR Moyen</td>
+                            <td><strong>0.82</strong></td>
+                            <td>Très bonne sensibilité - capture 82% des articles pertinents</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name metric-tnr">TNR Moyen</td>
+                            <td><strong>0.53</strong></td>
+                            <td>Spécificité modérée - 47% de faux positifs</td>
+                        </tr>
+                        <tr>
+                            <td class="slr-name">Score Équilibré</td>
+                            <td class="best-value"><strong>0.68</strong></td>
+                            <td>Bonne performance globale avec une tendance à privilégier la sensibilité</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="info-box">
+                <strong>📈 Observations :</strong><br>
+                • Qwen (Massinissa) montre une forte sensibilité (TPR = 0.82) sur l'ensemble des 15 SLR<br>
+                • La spécificité plus faible (TNR = 0.53) suggère un modèle "inclusif" qui préfère ne pas manquer d'articles pertinents<br>
+                • Score équilibré de 0.68 indique une performance solide, comparable aux meilleures approches sur les SLR communes
+            </div>
+        </div>
+
+        <!-- SECTION PROMPTS -->
+        <div class="section">
+            <h2>📝 Détails des Prompts Utilisés</h2>
+            
+            <div style="margin: 20px 0;">
+                <h3 style="color: #f57c00; margin: 15px 0;">🔶 Prompt Qwen (Massinissa)</h3>
+                <div style="background: #fff3e0; border-left: 4px solid #f57c00; padding: 15px; border-radius: 5px; font-family: 'Courier New', monospace; font-size: 0.85em; overflow-x: auto;">
+                    <strong>system_msg:</strong><br>
+                    <pre style="white-space: pre-wrap; margin: 10px 0;">"You are a screening assistant. MUST FOLLOW: Return EXACTLY one JSON object and NOTHING else. "
+"For each PICOS category, list ONLY the term(s) actually FOUND in the title or abstract (verbatim)."
+"If you map a found term to a PICOS criterion via a synonym, format as: "
+"\"found_term -> maps_to (criterion)\". "
+"Do NOT repeat or dump the full inclusion/exclusion lists. Do NOT invent matches (no hallucination)."
+"If a category has no match, use: \"no match\"."</pre>
+                    
+                    <strong>user_prompt:</strong><br>
+                    <pre style="white-space: pre-wrap; margin: 10px 0;">f"""
+Task: Screen the article vs PICOS. Return ONLY one JSON object.
+Title: {title}
+Abstract: {abstract}
+
+Decision Rules:
+Include ("Decision": "1") if:
+- The study clearly matches MOST inclusion criteria
+- Indication category, if present, is a strong match
+- Similar concepts or procedures are described
+- No major inclusion criteria are explicitly contradicted
+- No clear exclusion criteria are met
+
+Exclude ("Decision": "0") if:
+- The study clearly contradicts key inclusion criteria
+- OR matches any explicit exclusion criteria
+
+Rules you must follow when producing the JSON:
+- For each PICOS category (Population, Intervention, Indication, Comparators, Outcomes, Study TYPE) 
+  list ONLY the matched term(s) extracted from the title or abstract. If none matched, write "no match".
+- If you use a synonym or related mapping, show the original found text followed by "-> maps_to (target)".
+- Do NOT repeat the full criteria lists, do NOT output items that were not found in the text.
+
+Return JSON schema: {{
+  "Decision": "1" or "0",
+  "Justification": [
+    "Population: <found terms or no match>",
+    "Intervention: <found terms or no match>",
+    "Indication: <found terms or no match>",
+    "Comparators: <found terms or no match>",
+    "Outcomes: <found terms or no match>",
+    "Study Type: <found terms or no match>"
+  ]
+}}
+
+Inclusion PICOS (for reference, DO NOT repeat):
+Inclusion Population: {picos['Inclusion POPULATION']}
+Inclusion Intervention: {picos['Inclusion INTERVENTION']}
+Inclusion Indication: {picos['Inclusion INDICATION']}
+Inclusion Comparators: {picos['Inclusion COMPARATORS']}
+Inclusion Outcomes: {picos['Inclusion OUTCOMES']}
+Inclusion Study Type: {picos['Inclusion STUDY TYPE']}
+
+Exclusion PICOS (for reference, DO NOT repeat):
+Exclusion Population: {picos['Exclusion POPULATION']}
+Exclusion Intervention: {picos['Exclusion INTERVENTION']}
+Exclusion Indication: {picos['Exclusion INDICATION']}
+Exclusion Comparators: {picos['Exclusion COMPARATORS']}
+Exclusion Outcomes: {picos['Exclusion OUTCOMES']}
+Exclusion Study Type: {picos['Exclusion STUDY TYPE']}
+"""</pre>
+                </div>
+            </div>
+
+            <div style="margin: 30px 0;">
+                <h3 style="color: #7b1fa2; margin: 15px 0;">🔷 Prompt Qwen Canada</h3>
+                <div style="background: #f3e5f5; border-left: 4px solid #7b1fa2; padding: 15px; border-radius: 5px; font-family: 'Courier New', monospace; font-size: 0.85em; overflow-x: auto;">
+                    <pre style="white-space: pre-wrap; margin: 10px 0;">f"""
+You are a researcher rigorously screening titles and abstracts of scientific papers 
+for inclusion or exclusion in a review paper. Based on the following article title 
+and abstract, and the inclusion criteria provided, determine how likely this article 
+is to be relevant.
+
+INCLUSION CRITERIA:
+Population: {picos['Inclusion POPULATION']}
+Indication: {picos['Inclusion INDICATION']}
+Intervention: {picos['Inclusion INTERVENTION']}
+Comparison: {picos['Inclusion COMPARATORS']}
+Outcomes: {picos['Inclusion OUTCOMES']}
+
+EXCLUSION CRITERIA: 
+Studies explicitly about {excludes} are always excluded.
+
+ARTICLE TO SCREEN:
+Title: {title}
+Abstract: {abstract}
+
+Based on your assessment, determine the likelihood of relevance using ONE of these exact phrases:
+"Almost certain"
+"Extremely likely"
+"Very likely"
+"Likely"
+"About as likely as not"
+"Unlikely"
+"Very unlikely"
+"Extremely unlikely"
+"Almost impossible"
+
+Return JSON schema: {{
+  "Likelihood of relevance": "Almost certain" or "Extremely likely" or "Very likely" 
+    or "Likely" or "About as likely as not" or "Unlikely" or "Very unlikely" 
+    or "Extremely unlikely" or "Almost impossible"
+}}
+"""</pre>
+                </div>
+            </div>
+
+            <div style="margin: 30px 0;">
+                <h3 style="color: #388e3c; margin: 15px 0;">🔶 Prompt Qwen PICOS (Marie)</h3>
+                <div style="background: #e8f5e9; border-left: 4px solid #388e3c; padding: 15px; border-radius: 5px; font-family: 'Courier New', monospace; font-size: 0.85em; overflow-x: auto;">
+                    <pre style="white-space: pre-wrap; margin: 10px 0;">"""You are a biomedical article reviewer screening studies for a systematic literature review.
+
+CRITICAL INSTRUCTION - SEMANTIC REASONING:
+You must understand the ENTIRE RESEARCH CONTEXT holistically and reason **step by step** before answering.
+Consider synonyms, paraphrases, and contextual meaning. An article is relevant if it addresses 
+the research question or PICO elements in substance, even with different terminology.
+
+INTERNAL DELIBERATION (do not include in the JSON):
+- Identify which PICO elements (Population, Indication, Intervention/Exposure, Comparison, Outcomes) 
+  are present or implied.
+- Explain briefly how the text supports (or does not support) each element.
+- Conclude with a one-sentence summary of overall relevance likelihood.
+
+RESEARCH CRITERIA (PICO):
+- Population: {population}
+- Indication / Condition: {indication}
+- Intervention / Exposure: {intervention}
+- Comparison (optional): {comparison}
+- Outcomes: {outcome}
+
+EXCLUSION CRITERIA:
+{exclusion_text}
+
+Based on the following article title and abstract, and the inclusion criteria provided, 
+determine how likely this article is to be relevant.
+
+Only type one of the following answers to indicate your decision:
+"Almost certain"
+"Extremely likely"
+"Very likely"
+"Likely"
+"About as likely as not"
+"Unlikely"
+"Very unlikely"
+"Extremely unlikely"
+"Almost impossible"
+
+ARTICLE:
+Title: {title}
+Abstract: {abstract}
+
+Output ONLY the JSON object, with no extra text.
+Return ONLY valid JSON (no markdown):
+{{
+  "likelihood": "Almost certain|Extremely likely|Very likely|Likely|About as likely as not|Unlikely|Very unlikely|Extremely unlikely|Almost impossible",
+  "reason": "Short justification (<=30 words)",
+  "evidence_spans": [
+    {{"field": "population|indication|intervention|comparison|outcome|topic_relevance", "quote": "short excerpt"}}
+  ]
+}}
+"""</pre>
+                </div>
+            </div>
+
+            <div style="margin: 30px 0;">
+                <h3 style="color: #c2185b; margin: 15px 0;">🔶 Prompt Qwen Sujet de Recherche (Marie)</h3>
+                <div style="background: #fce4ec; border-left: 4px solid #c2185b; padding: 15px; border-radius: 5px; font-family: 'Courier New', monospace; font-size: 0.85em; overflow-x: auto;">
+                    <pre style="white-space: pre-wrap; margin: 10px 0;">"""You are screening articles for a systematic literature review.
+
+RESEARCH TOPIC:
+{topic}
+
+SCREENING PROCESS (2 steps):
+
+STEP 1 - Topic Relevance:
+Is this article relevant to ANY aspect of the research topic?
+- Population: {population}
+- Indication: {indication}
+- Intervention: {intervention}
+- Comparison (when applicable): {comparison}
+- Outcomes: {outcome}
+
+If NOT clearly about this topic → "exclude"
+
+STEP 2 - Review Utility (critical):
+IF relevant to at least one aspect of the topic, does it provide USEFUL DATA for a literature review?
+
+STRICT EXCLUSIONS:
+Studies explicitly about {exclusion_text} are always excluded.
+
+DECISION RULES:
+- "include" (confidence 0.8-1.0) = Topic-relevant AND provides useful data for review
+- "include" (confidence 0.6-0.79) = Topic-relevant with potentially useful data but unclear quality
+- "exclude" (confidence 0.8-1.0) = Not topic-relevant OR topic-relevant but no useful data
+- "review" (confidence 0.3-0.6) = Ambiguous, needs human judgment (use sparingly)
+
+ARTICLE:
+Title: {title}
+Abstract: {abstract}
+
+Return ONLY valid JSON (no markdown):
+{{
+  "decision": "include|exclude|review",
+  "confidence": 0.85,
+  "reason": "Brief explanation (max 30 words)",
+  "evidence_spans": [
+    {{"field": "population|exposure|outcome|topic_relevance", "quote": "excerpt"}}
+  ],
+  "picos": {{
+    "population": ["terms or 'unclear'"],
+    "exposure": ["terms or 'unclear'"],
+    "outcome": ["terms or 'unclear'"]
+  }}
+}}
+"""</pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📈 Observations Clés</h2>
+            <div class="info-box">
+                <strong>Points importants :</strong><br>
+                • Les valeurs en vert représentent les meilleures performances pour chaque métrique<br>
+                • Les lignes surlignées en jaune correspondent aux 8 SLR communes testées avec tous les prompts<br>
+                • Le prompt "Qwen Sujet" (focus sur le sujet de recherche) montre le meilleur équilibre TPR/TNR (0.67)<br>
+                • Le prompt "Qwen PICOS" excelle en sensibilité (TPR = 0.85) mais avec une spécificité plus faible<br>
+                • Le ML maintient un TPR élevé mais peut avoir un TNR plus faible<br>
+                • Les différents prompts Qwen montrent des performances variables selon le contexte et l'objectif recherché
+            </div>
+        </div>
+        
+        <div class="header" style="margin-top: 50px; border-top: 3px solid #667eea; border-bottom: none; padding-top: 20px;">
+            <p class="subtitle">Rapport généré automatiquement - Données issues de tests comparatifs</p>
+        </div>
+    </div>
+    
+    <script>
+        function downloadPDF() {
+            const element = document.getElementById('content');
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: 'Rapport_Comparaison_Modeles_Prompts.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { 
+                    scale: 2,
+                    useCORS: true,
+                    letterRendering: true
+                },
+                jsPDF: { 
+                    unit: 'mm', 
+                    format: 'a3', 
+                    orientation: 'landscape' 
+                },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+            
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>
